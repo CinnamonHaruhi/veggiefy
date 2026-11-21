@@ -44,8 +44,9 @@ router.put('/:id/cancel', async (req, res) => {
         return res.status(400).json({ message: 'Bad request. Invalid ID' });;
     }
 
-    const data = await pool.query("UPDATE orders SET status_id = $1 WHERE order_id = $2 RETURNING order_no", 
-        [cancelledStatusId, parsedId]);
+    const cancelDate = new Date();
+    const data = await pool.query("UPDATE orders SET status_id = $1, cancel_date = $2 WHERE order_id = $3 RETURNING order_no", 
+        [cancelledStatusId, cancelDate, parsedId]);
     
     return res.status(200).json({ message: "Order cancelled", order_no: data.rows[0].order_no});
 });

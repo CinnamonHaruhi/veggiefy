@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import Sidebar from '../components/sidebar/Sidebar.jsx'
 import FontLinks from '../components/FontLinks.jsx';
 import Searchbar from '../components/searchbar/Searchbar.jsx';
@@ -18,10 +18,6 @@ const Orders = () => {
   const itemsDialog = useRef(null);
   const { setDialogOpen } = useHandleDialog(itemsDialog.current);
 
-  if (loading) {
-    return <div>Loading...</div>
-  }
-
   const showItemsDialog = (orderId) => {
     setDialogOpen(true);
     const items = allOrderItems.filter((i) => {
@@ -30,8 +26,12 @@ const Orders = () => {
     setOrderItems(items);
   }
 
+  if (loading) {
+    return <div>Loading...</div>
+  }
+
   const columnHelper = createColumnHelper();
-  const columns = [
+  const columnsPending = [
     columnHelper.accessor("order_no" ,{
       header: "Order no",
       cell: (props) => <p>{props.getValue()}</p>
@@ -85,6 +85,35 @@ const Orders = () => {
     }),
   ]
 
+  const columnsCancelled = [
+    columnHelper.accessor("order_no" ,{
+      header: "Order no",
+      cell: (props) => <p>{props.getValue()}</p>
+    }),
+    columnHelper.accessor("order_date" ,{
+      header: "Order date",
+      cell: (props) => <p>{new Date(props.getValue()).toLocaleDateString()}</p>
+    }),
+    columnHelper.accessor("cancel_date" ,{
+      header: "Cancel date",
+      cell: (props) => <p>{new Date(props.getValue()).toLocaleDateString()}</p>
+    }),
+    columnHelper.accessor("total_amount" ,{
+      header: "Total amount",
+      cell: (props) => <p>₱{props.getValue()}</p>
+    }),
+    columnHelper.accessor("username" ,{
+      header: "User",
+      cell: (props) => <p>{props.getValue()}</p>
+    }),
+    columnHelper.display({
+      header: "Actions",
+      cell: row => {
+        return <button onClick={() => {showItemsDialog(row.row.original.order_id)}}>View</button>
+      }
+    }),
+  ]
+
   return (
     <>
       <FontLinks/>
@@ -100,8 +129,9 @@ const Orders = () => {
             <div className="filters" role="tablist" aria-label="Filter orders">
               <FilterButton status={status} filterValue="pending" filterName="Pending" onClick={() => {setStatus(["pending"])}}/>
               <FilterButton status={status} filterValue="completed" filterName="Completed" onClick={() => {setStatus(["completed"])}}/>
+              <FilterButton status={status} filterValue="cancelled" filterName="Cancelled" onClick={() => {setStatus(["cancelled"])}}/>
             </div>
-            <Table data={orders} columns={status[0] == "pending" ? columns : columnsCompleted } globalFilter={globalFilter} setGlobalFilter={setGlobalFilter}/>
+            <Table data={orders} columns={status[0] == "pending" ? columnsPending : status[0] == "completed" ? columnsCompleted : columnsCancelled} globalFilter={globalFilter} setGlobalFilter={setGlobalFilter}/>
           </main>
         </div>
       </div>

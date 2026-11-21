@@ -14,7 +14,7 @@ router.get('/', validateStatus(["pending", "preparing", "ready", "completed", "p
 
         if (status) {
             const orders = await pool.query(`
-                SELECT order_id, order_no, order_date, completed_date, total_amount, status_name, username
+                SELECT order_id, order_no, order_date, completed_date, cancel_date, total_amount, status_name, username
                 FROM orders INNER JOIN statuses ON orders.status_id = statuses.status_id
                 INNER JOIN users ON orders.user_id = users.user_id
                 WHERE LOWER(status_name) = ANY($1);`,
@@ -32,7 +32,7 @@ router.get('/', validateStatus(["pending", "preparing", "ready", "completed", "p
     return res.status(400).json(errors);
 });
 
-router.get('/items', validateStatus(["pending", "preparing", "ready", "completed"]), async (req, res) => {    
+    router.get('/items', validateStatus(["pending", "preparing", "ready", "completed", "cancelled"]), async (req, res) => {    
     const errors = validationResult(req);
     if (errors.isEmpty()) {
         const data = matchedData(req);
