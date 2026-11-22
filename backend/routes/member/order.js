@@ -65,11 +65,25 @@ router.put('/:id/cancel', async (req, res) => {
         return res.status(400).json({ message: 'Bad request. Invalid ID' });;
     }
 
-    const cancelDate = new Date();
-    const data = await pool.query("UPDATE orders SET status_id = $1, cancel_date = $2 WHERE order_id = $3 RETURNING order_no", 
+    const client = await pool.connect();
+    try {
+        const cancelDate = new Date();
+        client.query("BEGIN");
+        const data = await client.query("UPDATE orders SET status_id = $1, cancel_date = $2 WHERE order_id = $3 RETURNING order_no", 
         [cancelledStatusId, cancelDate, parsedId]);
     
-    return res.status(200).json({ message: "Order cancelled", order_no: data.rows[0].order_no});
+        await updateQuantities(parsedId, client, true);
+        await client.query("COMMIT");
+
+        return res.status(200).json({ message: "Order cancelled", order_no: data.rows[0].order_no});
+    } catch (error) { 
+        await client.query("ROLLBACK");
+        console.log(error);
+        return res.status(400).json({message: "Something went wrong", error});
+    } finally {
+        client.release();
+    }
+    
 });
 
 router.post('/confirm', async (req, res) => {
@@ -93,7 +107,7 @@ router.post('/confirm', async (req, res) => {
             AS t (order_id int, product_id int, quantity int, price_at_order decimal)`, 
             [JSON.stringify(orderItemsWithOrderId)]);
             
-        await updateQuantities(orderId, client);    
+        await updateQuantities(orderId, client, false);    
         await client.query("COMMIT");
         return res.status(200).json({ message: 'Order placed successfully', order_no: orderNum, order_date: orderDate, total_amount: totalAmount });
     } catch (error) {

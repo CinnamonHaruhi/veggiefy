@@ -1,23 +1,30 @@
-export const updateQuantities = async (orderId, client) => {
-    try {
-        const quantitiesLeft = await getQuantities(orderId, client);
-        await client.query(
-            `UPDATE products
-            SET quantity = data.quantity_left
-            FROM (
-                SELECT product_id, quantity_left
-                FROM jsonb_to_recordset($1::jsonb)
-                AS t (product_id int, quantity_left int)
-            ) AS data(product_id, quantity_left)
-            WHERE products.product_id = data.product_id;`,
-            [quantitiesLeft]
-        );
-    } catch (err) {
-        console.log(err);
-    }
+export const updateQuantities = async (orderId, client, isCancellation) => {
+    const quantities = await getQuantities(orderId, client, isCancellation);
+
+    await client.query(
+        `UPDATE products
+        SET quantity = data.quantity_left
+        FROM (
+            SELECT product_id, quantity_left
+            FROM jsonb_to_recordset($1::jsonb)
+            AS t (product_id int, quantity_left int)
+        ) AS data(product_id, quantity_left)
+        WHERE products.product_id = data.product_id;`,
+        [quantities]
+    );
 }
 
-export const getQuantities = async (orderId, client) => {
+const getQuantities = async (orderId, client, isCancellation) => {
+    if (isCancellation) {
+        const quantities = await client.query(
+            `SELECT products.product_id, (products.quantity + order_items.quantity) AS quantity_left
+            FROM products INNER JOIN order_items ON products.product_id = order_items.product_id
+            WHERE order_id = $1`,  
+        [orderId]);
+
+        return JSON.stringify(quantities.rows);
+    }   
+
     const quantitiesLeft = await client.query(
         `SELECT products.product_id, (products.quantity - order_items.quantity) AS quantity_left
         FROM products INNER JOIN order_items ON products.product_id = order_items.product_id

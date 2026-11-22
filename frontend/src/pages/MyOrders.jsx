@@ -51,7 +51,6 @@ const MyOrders = () => {
           },
           paramsSerializer: { indexes: null }
         });
-        console.log(res.data);
         setOrders(res.data);
       } catch (err) {
         console.log(err);
@@ -113,21 +112,25 @@ const MyOrders = () => {
   ]
 
   const cancelOrder = async () => {
-    const res = await axios.put(`http://localhost:5000/orders/${orderIdCancel}/cancel`);
-    setConfirmDialogOpen(false);
-    setData(res.data);
+    try {    
+      const res = await axios.put(`http://localhost:5000/orders/${orderIdCancel}/cancel`);
+      setConfirmDialogOpen(false);
+      setData(res.data);
 
-    toast.success("Order cancelled successfully", {
-          position: "bottom-center",
-          autoClose: 5000,
-          hideProgressBar: false,
-          closeOnClick: false,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-          transition: Slide,
-    });
+      toast.success("Order cancelled successfully", {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        transition: Slide,
+      });
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   return (
