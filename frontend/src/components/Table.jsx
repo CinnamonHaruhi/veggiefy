@@ -1,13 +1,14 @@
 import React from 'react'
 import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getSortedRowModel, getFilteredRowModel } from '@tanstack/react-table'
 
-const Table = ({data, columns, globalFilter, setGlobalFilter}) => {
+const Table = ({data, columns, globalFilter, setGlobalFilter, columnVisibility}) => {
   const table = useReactTable({
     data,
     columns,
     getFilteredRowModel: getFilteredRowModel(),
     state: {
-      globalFilter: globalFilter
+      globalFilter: globalFilter,
+      columnVisibility
     },
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),

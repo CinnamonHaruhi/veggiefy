@@ -7,9 +7,9 @@ export const validateStatus = (validStatuses) => {
     .toArray()
     .custom((statuses) => {
       statuses.forEach((s) => {
-          if (! validStatuses.includes(s)) {
-              throw new Error("Invalid status");
-          }
+        if (! validStatuses.includes(s)) {
+            throw new Error("Invalid status");
+        }
       });
       return true;
     })

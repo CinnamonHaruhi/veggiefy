@@ -2,17 +2,37 @@ import express from 'express';
 import pool from '../../config/db.js';
 import { updateQuantities } from '../../utils/calc.js';
 import generateOrderNumber from '../../utils/generateOrderNumber.js';
+import { validateStatus } from '../../utils/validators.js';
+import { matchedData, validationResult } from 'express-validator';
 
 const router = express.Router();
 
-router.get('/', async (req, res) => {
+router.get('/', validateStatus(["pending", "preparing", "ready", "completed", "pending cancellation", "cancelled"]), async (req, res) => {
+    const errors = validationResult(req);
     const userId = req.user.user_id;
-    const orders = await pool.query(`SELECT order_id, order_no, order_date, total_amount, orders.status_id, status_name, completed_date, user_id 
-        FROM orders INNER JOIN statuses ON orders.status_id = statuses.status_id
-        WHERE user_id = $1;`, 
-    [userId]);
 
-    return res.status(200).json(orders.rows);
+    if (errors.isEmpty()) {
+        const data = matchedData(req);
+        const status = data.status;
+
+        if (status) {
+            const orders = await pool.query(`SELECT order_id, order_no, order_date, total_amount, orders.status_id, status_name, completed_date, user_id 
+                FROM orders INNER JOIN statuses ON orders.status_id = statuses.status_id
+                WHERE user_id = $1 AND LOWER(status_name) = ANY($2);`, 
+            [userId, status]);
+
+            return res.status(200).json(orders.rows);
+        }
+
+        const orders = await pool.query(`SELECT order_id, order_no, order_date, total_amount, orders.status_id, status_name, completed_date, user_id 
+            FROM orders INNER JOIN statuses ON orders.status_id = statuses.status_id
+            WHERE user_id = $1;`, 
+        [userId]);
+
+        return res.status(200).json(orders.rows);
+    }
+    
+    return res.status(400).json(errors);
 })
 
 router.get('/:id', async (req, res) => {

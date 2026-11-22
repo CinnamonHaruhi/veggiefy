@@ -32,8 +32,12 @@ const MyOrders = () => {
 
   useEffect(() => {
     const fetchOrders = async () => {
-      const res = await axios.get("http://localhost:5000/orders");
-      setOrders(res.data);
+      try {      
+        const res = await axios.get("http://localhost:5000/orders");
+        setOrders(res.data);
+      } catch (err) {
+        console.log(err);
+      }
     }
     fetchOrders();
   }, [data]);
