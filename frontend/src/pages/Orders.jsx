@@ -5,7 +5,7 @@ import Searchbar from '../components/searchbar/Searchbar.jsx';
 import ItemsDialog from '../components/dialogs/ItemsDialog.jsx';
 import useFetchOrders from '../hooks/useFetchOrders.js';
 import FilterButton from '../components/FilterButton.jsx';
-import { ColumnVisibility, createColumnHelper } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
 import Table from '../components/Table.jsx';
 import useHandleDialog from '../hooks/useHandleDialog.js';
 

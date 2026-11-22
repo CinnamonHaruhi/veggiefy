@@ -9,6 +9,7 @@ import ItemsDialog from '../components/dialogs/ItemsDialog'
 import useHandleDialog from '../hooks/useHandleDialog'
 import ConfirmDialog from '../components/dialogs/ConfirmDialog'
 import { toast, Slide } from 'react-toastify';
+import FilterButton from '../components/FilterButton'
 
 const MyOrders = () => {
   const itemsDialog = useRef(null);
@@ -16,6 +17,7 @@ const MyOrders = () => {
   const { setDialogOpen } = useHandleDialog(itemsDialog.current);
   const { setDialogOpen: setConfirmDialogOpen } = useHandleDialog(confirmDialog.current);
   const [orders, setOrders] = useState([{
+    cancel_date: "",
     completed_date:"",
     order_date: "",
     order_id: "",
@@ -29,22 +31,42 @@ const MyOrders = () => {
   const [ orderItems, setOrderItems ] = useState([]);
   const [ orderIdCancel, setOrderIdCancel ] = useState();
   const [ data, setData ] = useState();
+  const [ status, setStatus ] = useState(["pending"]);
+  const [ columnVisibility, setColumnVisibility ] = useState({
+    order_no: true,
+    order_date: true,
+    completed_date: false,
+    cancel_date: false,
+    total_amount: true,
+    status_name: true,
+    actions: true
+  });
 
   useEffect(() => {
     const fetchOrders = async () => {
       try {      
-        const res = await axios.get("http://localhost:5000/orders");
+        const res = await axios.get("http://localhost:5000/orders", {
+          params: {
+            status: status
+          },
+          paramsSerializer: { indexes: null }
+        });
+        console.log(res.data);
         setOrders(res.data);
       } catch (err) {
         console.log(err);
       }
     }
     fetchOrders();
-  }, [data]);
+  }, [data, status]);
 
   const fetchOrderItems = async (orderId) => {
-    const orderItems =  await axios.get(`http://localhost:5000/orders/${orderId}/items`);
-    setOrderItems(orderItems.data);
+    try {    
+      const orderItems =  await axios.get(`http://localhost:5000/orders/${orderId}/items`);
+      setOrderItems(orderItems.data);
+    } catch (err) {
+      console.log(err);
+    }
   }
 
   const columnHelper = createColumnHelper();
@@ -55,6 +77,14 @@ const MyOrders = () => {
     }),
     columnHelper.accessor ("order_date", {
       header: "Order date",
+      cell: (props) => <p>{new Date(props.getValue()).toLocaleDateString()}</p>
+    }),
+    columnHelper.accessor("completed_date", {
+      header: "Completed date",
+      cell: (props) => <p>{new Date(props.getValue()).toLocaleDateString()}</p>
+    }),
+    columnHelper.accessor("cancel_date", {
+      header: "Cancel date",
       cell: (props) => <p>{new Date(props.getValue()).toLocaleDateString()}</p>
     }),
     columnHelper.accessor ("total_amount", {
@@ -111,7 +141,14 @@ const MyOrders = () => {
           <main className="main-content">
             <h1 className="main-title">Orders</h1>
             <Searchbar globalFilter={globalFilter} setGlobalFilter={setGlobalFilter}/>
-            <Table columns={columns} data={orders} globalFilter={globalFilter} setGlobalFilter={setGlobalFilter}/>
+
+            <div className="filters" role="tablist" aria-label="Filter orders">
+              <FilterButton status={status} filterValue="pending" filterName="Pending" onClick={() => {setStatus(["pending"]); setColumnVisibility({...columnVisibility, completed_date: false, cancel_date: false})}}/>
+              <FilterButton status={status} filterValue="completed" filterName="Completed" onClick={() => {setStatus(["completed"]); setColumnVisibility({...columnVisibility, completed_date: true, cancel_date: false})}}/>
+              <FilterButton status={status} filterValue="cancelled" filterName="Cancelled" onClick={() => {setStatus(["cancelled"]); setColumnVisibility({...columnVisibility, completed_date: false, cancel_date: true})}}/>
+            </div>
+
+            <Table columns={columns} data={orders} globalFilter={globalFilter} setGlobalFilter={setGlobalFilter} columnVisibility={columnVisibility}/>
           </main>
         </div>
       </div>

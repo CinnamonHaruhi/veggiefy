@@ -10,13 +10,14 @@ const router = express.Router();
 router.get('/', validateStatus(["pending", "preparing", "ready", "completed", "pending cancellation", "cancelled"]), async (req, res) => {
     const errors = validationResult(req);
     const userId = req.user.user_id;
+    console.log(req.query);
 
     if (errors.isEmpty()) {
         const data = matchedData(req);
         const status = data.status;
 
         if (status) {
-            const orders = await pool.query(`SELECT order_id, order_no, order_date, total_amount, orders.status_id, status_name, completed_date, user_id 
+            const orders = await pool.query(`SELECT order_id, order_no, order_date, cancel_date, total_amount, orders.status_id, status_name, completed_date, user_id 
                 FROM orders INNER JOIN statuses ON orders.status_id = statuses.status_id
                 WHERE user_id = $1 AND LOWER(status_name) = ANY($2);`, 
             [userId, status]);
@@ -24,7 +25,7 @@ router.get('/', validateStatus(["pending", "preparing", "ready", "completed", "p
             return res.status(200).json(orders.rows);
         }
 
-        const orders = await pool.query(`SELECT order_id, order_no, order_date, total_amount, orders.status_id, status_name, completed_date, user_id 
+        const orders = await pool.query(`SELECT order_id, order_no, order_date, cancel_date, total_amount, orders.status_id, status_name, completed_date, user_id 
             FROM orders INNER JOIN statuses ON orders.status_id = statuses.status_id
             WHERE user_id = $1;`, 
         [userId]);
