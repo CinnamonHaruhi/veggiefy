@@ -18,6 +18,7 @@ import ConfirmOrder from './pages/ConfirmOrder.jsx';
 import MyDashboard from './pages/MyDashboard.jsx';
 import OrderPlaced from './pages/OrderPlaced.jsx';
 import MyOrders from './pages/MyOrders.jsx';
+import Profile from './pages/Profile.jsx';
 
 axios.defaults.withCredentials = true;
 
@@ -58,6 +59,7 @@ function App() {
         <Route path='/confirm-order' element={<ConfirmOrder />}/>
         <Route path='/order-placed' element={ <OrderPlaced /> }/>
         <Route path='/my-orders' element={ <MyOrders /> }/>
+        <Route path='/profile' element={ <Profile /> }/>
 
         <Route element={<ProtectedRoutes user={user}/>}>
             <Route path='/admin/dashboard' element={ <AdminDashboard/>}/>
