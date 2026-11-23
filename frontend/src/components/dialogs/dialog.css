@@ -48,3 +48,24 @@
 .dialog-btn-light:hover { background: var(--products-th-bg); }
 .dialog-btn-danger { background: var(--error); border-color: var(--error); color: var(--white); }
 
+#order-details-dialog {
+  width: min(92vw, 700px);
+}
+
+.order-details-wrapper {
+  display: flex; 
+  width: 100%;
+  gap: 10px;
+}
+
+.customer-details {
+  width: 100%;
+}
+
+.hidden {
+  display: none;
+}
+
+.order-items {
+  width: 100%;
+}

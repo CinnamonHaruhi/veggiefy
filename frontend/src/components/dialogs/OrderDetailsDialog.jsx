@@ -4,7 +4,7 @@ import axios from 'axios';
 import { toast, Slide } from 'react-toastify';
 import { UserContext } from '../../contexts/authContext';
 
-const ItemsDialog = ({ ref, orderItems, setData, setDialogOpen }) => {
+const OrderDetailsDialog = ({ ref, orderItems, setData, setDialogOpen, customer }) => {
   const user = useContext(UserContext);
   const isAdmin = user.role_id == 1;
   const items = orderItems;
@@ -33,17 +33,43 @@ const ItemsDialog = ({ ref, orderItems, setData, setDialogOpen }) => {
   }
 
   return (
-    <dialog ref={ref} className="dialog" id='itemsDialog'>
-      <form>
-        <h2 id="dialogTitle">Order items</h2>
-        <div className="dialogFields">
-          {items.map((item) => {
-            return(
-            <div key={item.order_item_id}>
-              <p>{item.product_name} ₱({item.price_at_order}) x{item.quantity}</p>
-            </div>)
-          })}
+    <dialog ref={ref} className="dialog" id={isAdmin ? "order-details-dialog" : ""}>
+      <form className="order-details-form">
+        <div className="order-details-wrapper">
+
+          <div className={isAdmin ? "customer-details" : "hidden"}>
+            {isAdmin && <>
+              <h2 id="dialogTitle">Customer details</h2>
+              <label> Username
+                <input value={customer.username} readOnly/>
+              </label>
+              <label> Full name
+                <input value={customer.full_name} readOnly/>
+              </label>
+              <label> Email
+                <input value={customer.email} readOnly/>
+              </label>
+              <label> Phone no
+                <input value={customer.phone_no} readOnly/>
+              </label>
+            </>}
+          </div>
+
+          <div className="order-items">
+            <h2 id="dialogTitle">Order items</h2>
+              <ul>
+              {items.map((item) => {
+                return(
+                <div key={item.order_item_id}>
+                  <li>
+                    <p>{item.product_name} ₱({item.price_at_order}) x{item.quantity}</p>
+                  </li>
+                </div>)
+              })}
+              </ul>
+          </div>
         </div>
+
         <div className='dialog-actions'>
           <button type="button" className="dialog-btn dialog-btn-light" id="dialogCancel" onClick={() => {setDialogOpen(false)}}>Close</button>
           {orderStatus == "pending" && isAdmin &&
@@ -54,4 +80,4 @@ const ItemsDialog = ({ ref, orderItems, setData, setDialogOpen }) => {
   )
 }
 
-export default ItemsDialog
+export default OrderDetailsDialog

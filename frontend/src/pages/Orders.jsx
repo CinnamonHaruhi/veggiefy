@@ -2,15 +2,22 @@ import React, { useRef, useState, useEffect } from 'react';
 import Sidebar from '../components/sidebar/Sidebar.jsx'
 import FontLinks from '../components/FontLinks.jsx';
 import Searchbar from '../components/searchbar/Searchbar.jsx';
-import ItemsDialog from '../components/dialogs/ItemsDialog.jsx';
+import OrderDetailsDialog from '../components/dialogs/OrderDetailsDialog.jsx';
 import useFetchOrders from '../hooks/useFetchOrders.js';
 import FilterButton from '../components/FilterButton.jsx';
 import { createColumnHelper } from '@tanstack/react-table';
 import Table from '../components/Table.jsx';
 import useHandleDialog from '../hooks/useHandleDialog.js';
+import axios from 'axios';
 
 const Orders = () => {
   const [ orderItems, setOrderItems ] = useState([]);
+  const [ customer, setCustomer ] = useState({
+    username: "",
+    full_name: "",
+    email: "",
+    phone_no: ""
+  });  
   const [ status, setStatus ] = useState(["pending"]);
   const [ data, setData ] = useState(null);
   const { loading, orders, allOrderItems } = useFetchOrders(status, data);
@@ -24,16 +31,20 @@ const Orders = () => {
     cancel_date: false,
     total_amount: true,
     username: true,
+    user_id: false,
     actions: true
   }) 
 
 
-  const showItemsDialog = (orderId) => {
+  const showOrderDetailsDialog = async (orderId, customerId) => {
     setDialogOpen(true);
     const items = allOrderItems.filter((i) => {
       return i.order_id == orderId;
     });
     setOrderItems(items);
+
+    const customerDetails = await axios.get(`http://localhost:5000/admin/customers/${customerId}`);
+    setCustomer(customerDetails.data);
   }
 
   if (loading) {
@@ -67,10 +78,14 @@ const Orders = () => {
       header: "User",
       cell: (props) => <p>{props.getValue()}</p>
     }),
+    columnHelper.accessor("user_id" ,{
+      header: "User ID",
+      cell: (props) => <p>{props.getValue()}</p>
+    }),
     columnHelper.display({
       header: "Actions",
       cell: row => {
-        return <button onClick={() => {showItemsDialog(row.row.original.order_id)}}>View</button>
+        return <button onClick={() => {showOrderDetailsDialog(row.row.original.order_id, row.row.original.user_id)}}>View</button>
       }
     }),
   ]
@@ -97,7 +112,7 @@ const Orders = () => {
         </div>
       </div>
       
-      <ItemsDialog ref={itemsDialog} orderItems={orderItems} setData={setData} setDialogOpen={setDialogOpen}/>
+      <OrderDetailsDialog ref={itemsDialog} orderItems={orderItems} customer={customer} setData={setData} setDialogOpen={setDialogOpen}/>
     </>
   )
 }

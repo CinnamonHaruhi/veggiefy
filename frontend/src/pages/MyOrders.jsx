@@ -5,16 +5,16 @@ import FontLinks from '../components/FontLinks'
 import axios from 'axios'
 import Table from '../components/Table'
 import { createColumnHelper } from '@tanstack/react-table'
-import ItemsDialog from '../components/dialogs/ItemsDialog'
+import OrderDetailsDialog from '../components/dialogs/OrderDetailsDialog'
 import useHandleDialog from '../hooks/useHandleDialog'
 import ConfirmDialog from '../components/dialogs/ConfirmDialog'
 import { toast, Slide } from 'react-toastify';
 import FilterButton from '../components/FilterButton'
 
 const MyOrders = () => {
-  const itemsDialog = useRef(null);
+  const orderDetailsDialog = useRef(null);
   const confirmDialog = useRef(null);
-  const { setDialogOpen } = useHandleDialog(itemsDialog.current);
+  const { setDialogOpen } = useHandleDialog(orderDetailsDialog.current);
   const { setDialogOpen: setConfirmDialogOpen } = useHandleDialog(confirmDialog.current);
   const [orders, setOrders] = useState([{
     cancel_date: "",
@@ -156,7 +156,7 @@ const MyOrders = () => {
         </div>
       </div>
 
-      <ItemsDialog ref={itemsDialog} orderItems={orderItems} setDialogOpen={setDialogOpen}/>
+      <OrderDetailsDialog ref={orderDetailsDialog} orderItems={orderItems} setDialogOpen={setDialogOpen}/>
       <ConfirmDialog 
         ref={confirmDialog} 
         title={"Cancel order"} 
