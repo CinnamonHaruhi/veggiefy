@@ -50,7 +50,7 @@ function App() {
   const router = createBrowserRouter(
     createRoutesFromElements(
       <>
-        <Route path='/' element={<Home user={user}/>}/>
+        <Route path='/' element={<Home />}/>
         <Route path='/login' element={<Login setUser={setUser}/>}/>
         <Route path='/register' element={<Register/>}/>
         <Route path='/registerSuccess' element={<RegisterSuccess/>}/>
@@ -61,7 +61,7 @@ function App() {
         <Route path='/my-orders' element={ <MyOrders /> }/>
         <Route path='/profile' element={ <Profile /> }/>
 
-        <Route element={<ProtectedRoutes user={user}/>}>
+        <Route element={<ProtectedRoutes setUser user={user}/>}>
             <Route path='/admin/dashboard' element={ <AdminDashboard/>}/>
             <Route path='/admin/products' element={ <Products/> }/>
             <Route path='/admin/orders' element={<Orders />}/>

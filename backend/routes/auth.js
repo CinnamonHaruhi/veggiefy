@@ -83,7 +83,9 @@ router.post('/login', async (req, res) => {
     res.json({
         user_id: userData.user_id,
         username: userData.username,
+        full_name: userData.full_name,
         email: userData.email,
+        phone_no: userData.phone_no,
         role_id: userData.role_id
     });
 });
