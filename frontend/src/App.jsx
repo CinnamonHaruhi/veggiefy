@@ -59,9 +59,9 @@ function App() {
         <Route path='/confirm-order' element={<ConfirmOrder />}/>
         <Route path='/order-placed' element={ <OrderPlaced /> }/>
         <Route path='/my-orders' element={ <MyOrders /> }/>
-        <Route path='/profile' element={ <Profile /> }/>
+        <Route path='/profile' element={ <Profile setUser={setUser}/> }/>
 
-        <Route element={<ProtectedRoutes setUser user={user}/>}>
+        <Route element={<ProtectedRoutes user={user}/>}>
             <Route path='/admin/dashboard' element={ <AdminDashboard/>}/>
             <Route path='/admin/products' element={ <Products/> }/>
             <Route path='/admin/orders' element={<Orders />}/>

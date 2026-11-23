@@ -4,17 +4,40 @@ import { UserContext } from '../contexts/authContext';
 import FontLinks from '../components/FontLinks';
 import Sidebar from '../components/sidebar/Sidebar';
 import { useForm } from 'react-hook-form';
+import axios from 'axios';
+import { toast, Slide } from 'react-toastify'
 
-const Profile = () => {
+const Profile = ({ setUser }) => {
   const user = useContext(UserContext);
-  const [ formDirty, setFormDirty ] = useState(true);
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, setError, formState: { errors } } = useForm();
 
-  const onSubmit = (data) => {
-    if (!data.full_name) {
-      data.full_name = null;
+  const onSubmit = async (data) => {
+    try {
+      if (!data.full_name) {
+        data.full_name = null;
+      }
+
+      const res = await axios.put("http://localhost:5000/profile", data);
+      toast.success("Account updated successfully", {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+          transition: Slide,
+        });
+      setUser(res.data.user);
+    } catch (err) {
+      const subjectOfError = err.response.data.subject;
+      const errorMessage = err.response.data.message;
+      console.log(err.response.data);
+      setError(subjectOfError, {
+        message: errorMessage
+      });
     }
-    console.log(data);
   }
 
   return (
@@ -109,7 +132,7 @@ const Profile = () => {
                 {errors.phone_no && <div className='error-msg'>{errors.phone_no.message}</div>}
               </div>
 
-              <button className="dialog-btn dialog-btn-dark" disabled={!formDirty}>Save</button>
+              <button className="dialog-btn dialog-btn-dark">Save</button>
             </form>
           </main>
         </div>

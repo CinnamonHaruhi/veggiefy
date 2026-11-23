@@ -8,6 +8,7 @@ import authRoute from './routes/auth.js';
 import { verifyToken } from './middleware/auth.js';
 import { isAdmin } from './middleware/auth.js';
 import { errorHandler } from './middleware/error-handler.js';
+import profileRoute from './routes/profile.js';
 
 dotenv.config();
 
@@ -24,6 +25,7 @@ app.use('/', authRoute);
 app.use(verifyToken);
 app.use('/', memberRoute);
 app.use('/admin', isAdmin, adminRoute);
+app.use('/profile', profileRoute);
 
 app.use(errorHandler);
 
