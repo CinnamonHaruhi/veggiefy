@@ -29,6 +29,7 @@ const MyOrders = () => {
   }]);
   const [ globalFilter, setGlobalFilter ] = useState(""); 
   const [ orderItems, setOrderItems ] = useState([]);
+  const [ totalAmount, setTotalAmount ] = useState(0);
   const [ orderIdCancel, setOrderIdCancel ] = useState();
   const [ data, setData ] = useState();
   const [ status, setStatus ] = useState(["pending"]);
@@ -99,6 +100,7 @@ const MyOrders = () => {
       cell: row => {
         return <><button onClick={() => {
           fetchOrderItems(row.row.original.order_id);
+          setTotalAmount(row.row.original.total_amount);
           setDialogOpen(true);
         }}>View</button>
         {row.row.original.status_name.toLowerCase() == "pending" && 
@@ -156,7 +158,7 @@ const MyOrders = () => {
         </div>
       </div>
 
-      <OrderDetailsDialog ref={orderDetailsDialog} orderItems={orderItems} setDialogOpen={setDialogOpen}/>
+      <OrderDetailsDialog ref={orderDetailsDialog} orderItems={orderItems} totalAmount={totalAmount} setDialogOpen={setDialogOpen}/>
       <ConfirmDialog 
         ref={confirmDialog} 
         title={"Cancel order"} 

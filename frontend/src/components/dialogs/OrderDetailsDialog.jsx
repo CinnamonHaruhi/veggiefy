@@ -4,7 +4,7 @@ import axios from 'axios';
 import { toast, Slide } from 'react-toastify';
 import { UserContext } from '../../contexts/authContext';
 
-const OrderDetailsDialog = ({ ref, orderItems, setData, setDialogOpen, customer }) => {
+const OrderDetailsDialog = ({ ref, orderItems, totalAmount, setData, setDialogOpen, customer }) => {
   const user = useContext(UserContext);
   const isAdmin = user.role_id == 1;
   const items = orderItems;
@@ -57,16 +57,14 @@ const OrderDetailsDialog = ({ ref, orderItems, setData, setDialogOpen, customer 
 
           <div className="order-items">
             <h2 id="dialogTitle">Order items</h2>
-              <ul>
               {items.map((item) => {
                 return(
-                <div key={item.order_item_id}>
-                  <li>
-                    <p>{item.product_name} ₱({item.price_at_order}) x{item.quantity}</p>
-                  </li>
+                <div key={item.order_item_id} className='order-item'>
+                  <span>{item.product_name} ₱({item.price_at_order}) x{item.quantity}</span>
+                  <span id='order-item-total'>₱{(item.price_at_order * item.quantity).toFixed(2)}</span>
                 </div>)
               })}
-              </ul>
+              <div id='total-amount'>Total amount<span>₱{totalAmount}</span></div>
           </div>
         </div>
 

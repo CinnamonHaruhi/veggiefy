@@ -12,6 +12,7 @@ import axios from 'axios';
 
 const Orders = () => {
   const [ orderItems, setOrderItems ] = useState([]);
+  const [ totalAmount, setTotalAmount ] = useState(0);
   const [ customer, setCustomer ] = useState({
     username: "",
     full_name: "",
@@ -35,13 +36,14 @@ const Orders = () => {
     actions: true
   }) 
 
-
-  const showOrderDetailsDialog = async (orderId, customerId) => {
+  const showOrderDetailsDialog = async (orderId, customerId, totalAmount) => {
     setDialogOpen(true);
     const items = allOrderItems.filter((i) => {
       return i.order_id == orderId;
     });
     setOrderItems(items);
+
+    setTotalAmount(totalAmount);
 
     const customerDetails = await axios.get(`http://localhost:5000/admin/customers/${customerId}`);
     setCustomer(customerDetails.data);
@@ -85,7 +87,7 @@ const Orders = () => {
     columnHelper.display({
       header: "Actions",
       cell: row => {
-        return <button onClick={() => {showOrderDetailsDialog(row.row.original.order_id, row.row.original.user_id)}}>View</button>
+        return <button onClick={() => {showOrderDetailsDialog(row.row.original.order_id, row.row.original.user_id, row.row.original.total_amount)}}>View</button>
       }
     }),
   ]
@@ -112,7 +114,7 @@ const Orders = () => {
         </div>
       </div>
       
-      <OrderDetailsDialog ref={itemsDialog} orderItems={orderItems} customer={customer} setData={setData} setDialogOpen={setDialogOpen}/>
+      <OrderDetailsDialog ref={itemsDialog} orderItems={orderItems} customer={customer} totalAmount={totalAmount} setData={setData} setDialogOpen={setDialogOpen}/>
     </>
   )
 }
