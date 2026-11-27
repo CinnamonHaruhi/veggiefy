@@ -2,7 +2,7 @@ import React from 'react'
 import FontLinks from '../components/FontLinks';
 import Sidebar from '../components/sidebar/Sidebar';
 
-const MyDashboard = () => {
+const MyDashboard = () => {  
   return (
     <>
       <FontLinks/>

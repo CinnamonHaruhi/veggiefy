@@ -9,8 +9,12 @@ import { verifyToken } from './middleware/auth.js';
 import { isAdmin } from './middleware/auth.js';
 import { errorHandler } from './middleware/error-handler.js';
 import profileRoute from './routes/profile.js';
+import { ReadlineParser, SerialPort } from 'serialport';
+import { Server } from 'socket.io';
+import { createServer } from 'http';
 
 dotenv.config();
+const PORT = process.env.PORT || 5000;
 
 const app = express();
 app.use(express.json());
@@ -27,13 +31,41 @@ app.use('/', memberRoute);
 app.use('/admin', isAdmin, adminRoute);
 app.use('/profile', profileRoute);
 
+//serial port and socket io stuff yayayay
+const server = createServer(app);
+const io = new Server(server, {
+    cors: {
+        origin: process.env.CLIENT_URL || "http://localhost:5173"
+    }
+});
+
+io.listen(9000, () => {
+    console.log(`Listening on port 9000`);
+});
+
+io.on('connection', (socket) => {
+    console.log("Connected");
+});
+
+const port = new SerialPort({
+    path: "COM3",
+    baudRate: 57600
+});
+const lineStream = port.pipe(new ReadlineParser());
+
+lineStream.on('data', (data) => {
+    //console.log(data);
+    io.emit('load-cell-output', data);
+});
+//
+
 app.use(errorHandler);
 
 app.get('{*splat}', (req, res) => {
     res.status(404).json({"message": "Route not found"});
 });
 
-const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
+

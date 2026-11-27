@@ -26,7 +26,7 @@ const AdminDashboard = () => {
       setRecentOrders(recentOrders.data)
     }
     fetchRecentOrders();
-  });
+  }, []);
 
   const statBoxStyle = {
     "border": "1px solid black",

@@ -3,15 +3,21 @@ import Sidebar from '../components/sidebar/Sidebar';
 import FontLinks from '../components/FontLinks';
 import OrderCard from '../components/order_card/OrderCard';
 import useFetchOrders from '../hooks/useFetchOrders.js';
-import axios from 'axios';
 import FilterButton from '../components/FilterButton.jsx';
-import { toast, Slide } from 'react-toastify';
-
+import { socket } from '../socket.js'
+import { useEffect } from 'react';
 
 const Preparation = () => {
+  const [ weight, setWeight ] = useState(0);
   const [ status, setStatus ] = useState(["ready", "preparing"]);
   const [ data, setData ] = useState(null);
   const { loading, orders, allOrderItems } = useFetchOrders(status, data);
+
+  useEffect(() => {
+    socket.on('load-cell-output', (data) => {
+      setWeight(data);
+    });
+  }, []);
 
   const orderCards = orders.map((order) => {
     return <OrderCard
