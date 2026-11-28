@@ -49,12 +49,23 @@ io.on('connection', (socket) => {
 
 const port = new SerialPort({
     path: "COM3",
-    baudRate: 57600
+    baudRate: 57600,
+    autoOpen: false
 });
 const lineStream = port.pipe(new ReadlineParser());
 
+port.open((err) => {
+    if (err) {
+        return console.log(err.message);
+    }
+});
+
+port.on('open', () => {
+    console.log('Port is open');
+})
+
 lineStream.on('data', (data) => {
-    //console.log(data);
+    console.log(data);
     io.emit('load-cell-output', data);
 });
 //

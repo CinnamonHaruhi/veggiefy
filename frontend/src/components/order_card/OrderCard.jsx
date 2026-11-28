@@ -5,7 +5,7 @@ import OrderCardItem from './OrderCardItem';
 import OrderCardButton from './OrderCardButton';
 import { toast, Slide } from 'react-toastify';
 
-const OrderCard = ({ setData, ...props }) => {
+const OrderCard = ({ setData, setDialogOpen, setTargetWeight, setOrderItemId, setOrderId, data, ...props }) => {
   const [ items, setItems ] = useState([]); 
   const [ loading, setLoading ] = useState(true);
   const [ allItemsReady, setAllItemsReady ] = useState(false);
@@ -20,7 +20,7 @@ const OrderCard = ({ setData, ...props }) => {
 
   useEffect(() => {
     setButtonState();
-  }, []);
+  }, [data]);
 
   useEffect(() => {
     const fetchItems = async(orderId) => {
@@ -35,7 +35,7 @@ const OrderCard = ({ setData, ...props }) => {
       }
     }
     fetchItems(props.orderId);
-  }, []);
+  }, [data]);
 
   const handleMenu = () => {
     if (menuClass == "menu") {
@@ -89,7 +89,10 @@ const OrderCard = ({ setData, ...props }) => {
             productName={item.product_name}
             quantity={item.quantity}
             statusId={item.status_id}
-            setButtonState={setButtonState}
+            setDialogOpen={setDialogOpen}
+            setTargetWeight={setTargetWeight}
+            setOrderItemId={setOrderItemId}
+            setOrderId={setOrderId}
           />)
         })}
       </ul>

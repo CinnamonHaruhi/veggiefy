@@ -1,23 +1,21 @@
-import {react, useState} from 'react';
+import {useRef, useState} from 'react';
 import Sidebar from '../components/sidebar/Sidebar';
 import FontLinks from '../components/FontLinks';
 import OrderCard from '../components/order_card/OrderCard';
 import useFetchOrders from '../hooks/useFetchOrders.js';
 import FilterButton from '../components/FilterButton.jsx';
-import { socket } from '../socket.js'
-import { useEffect } from 'react';
+import useHandleDialog from '../hooks/useHandleDialog.js';
+import WeightDialog from '../components/dialogs/WeightDialog.jsx';
 
 const Preparation = () => {
-  const [ weight, setWeight ] = useState(0);
   const [ status, setStatus ] = useState(["ready", "preparing"]);
   const [ data, setData ] = useState(null);
   const { loading, orders, allOrderItems } = useFetchOrders(status, data);
-
-  useEffect(() => {
-    socket.on('load-cell-output', (data) => {
-      setWeight(data);
-    });
-  }, []);
+  const weightDialog = useRef(null);
+  const { setDialogOpen } = useHandleDialog(weightDialog.current);
+  const [ orderId, setOrderId ] = useState();
+  const [ orderItemId, setOrderItemId ] = useState();
+  const [ targetWeight, setTargetWeight ] = useState();
 
   const orderCards = orders.map((order) => {
     return <OrderCard
@@ -29,6 +27,11 @@ const Preparation = () => {
       total={order.total_amount}
       statusName={order.status_name}
       setData={setData}
+      setDialogOpen={setDialogOpen}
+      setTargetWeight={setTargetWeight}
+      setOrderItemId={setOrderItemId}
+      setOrderId={setOrderId}
+      data={data}
     />
   });
 
@@ -53,6 +56,8 @@ const Preparation = () => {
           </main>
         </div>
       </div>
+
+      <WeightDialog ref={weightDialog} setDialogOpen={setDialogOpen} targetWeight={targetWeight} orderItemId={orderItemId} orderId={orderId} setData={setData}/>
     </>
   )
 }
