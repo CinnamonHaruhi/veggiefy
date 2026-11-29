@@ -62,13 +62,16 @@
 .item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   padding: 4px 6px 4px 0;
   font-size: 0.62rem;
   font-weight: 600;
   text-transform: uppercase;
   cursor: pointer;
+}
+
+.item button {
+  margin-left: auto;
 }
 
 .item input { position: absolute; opacity: 0; width: 0; height: 0; }

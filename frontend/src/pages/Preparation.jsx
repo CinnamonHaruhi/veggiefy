@@ -9,7 +9,7 @@ import WeightDialog from '../components/dialogs/WeightDialog.jsx';
 
 const Preparation = () => {
   const [ status, setStatus ] = useState(["ready", "preparing"]);
-  const [ data, setData ] = useState(null);
+  const [ data, setData ] = useState("");
   const { loading, orders, allOrderItems } = useFetchOrders(status, data);
   const weightDialog = useRef(null);
   const { dialogOpen, setDialogOpen } = useHandleDialog(weightDialog.current);
