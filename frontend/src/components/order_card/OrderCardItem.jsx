@@ -13,7 +13,7 @@ const OrderCardItem = ({setDialogOpen, setTargetWeight, setOrderItemId, setOrder
 
   return (
     <li>
-      <label className="item">{props.productName} ({props.quantity} kg)
+      <label className={props.statusId == readyStatusId ? "item ready" : "item"}>{props.productName} ({props.quantity} kg)
         <button onClick={handleOnClick} disabled={props.statusId == readyStatusId ? true : false}>
           Verify
         </button>

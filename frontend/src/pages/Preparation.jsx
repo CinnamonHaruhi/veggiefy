@@ -12,7 +12,7 @@ const Preparation = () => {
   const [ data, setData ] = useState(null);
   const { loading, orders, allOrderItems } = useFetchOrders(status, data);
   const weightDialog = useRef(null);
-  const { setDialogOpen } = useHandleDialog(weightDialog.current);
+  const { dialogOpen, setDialogOpen } = useHandleDialog(weightDialog.current);
   const [ orderId, setOrderId ] = useState();
   const [ orderItemId, setOrderItemId ] = useState();
   const [ targetWeight, setTargetWeight ] = useState();
@@ -57,7 +57,7 @@ const Preparation = () => {
         </div>
       </div>
 
-      <WeightDialog ref={weightDialog} setDialogOpen={setDialogOpen} targetWeight={targetWeight} orderItemId={orderItemId} orderId={orderId} setData={setData}/>
+      <WeightDialog ref={weightDialog} setDialogOpen={setDialogOpen} dialogOpen={dialogOpen} targetWeight={targetWeight} orderItemId={orderItemId} orderId={orderId} setData={setData}/>
     </>
   )
 }
