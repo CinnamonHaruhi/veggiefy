@@ -606,3 +606,53 @@ thead tr th div {
   border: 1.5px solid var(--black);
   border-radius: 8px;
 }
+
+/* dashboard stuff */
+.stat-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+}
+
+.stat-row {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  height: 50%;
+}
+
+.stat-box {
+  border: 1px solid var(--black);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  border-radius: 10px;
+}
+
+.stat-box h3 {
+  margin: 5px;
+}
+
+.stat-box div {
+  display: flex;
+  align-items: center;
+}
+
+.stat-box div svg {
+  width: 80;
+  height: 80px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--black);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stat-box div span {
+  font-size: 3rem;
+  font-weight: 500;
+  margin-left: 20px;
+}

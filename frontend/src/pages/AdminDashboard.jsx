@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import FontLinks from '../components/FontLinks';
 import Sidebar from '../components/sidebar/Sidebar';
 import axios from 'axios';
+import { createColumnHelper } from '@tanstack/react-table';
+import Table from '../components/Table';
 
 const AdminDashboard = () => {
   const [ dashboardStats, setDashboardStats ] = useState({
@@ -28,37 +30,25 @@ const AdminDashboard = () => {
     fetchRecentOrders();
   }, []);
 
-  const statBoxStyle = {
-    "border": "1px solid black",
-    "padding": "10px",
-    "display": "flex",
-    "align-items": "center",
-    "justify-content": "center",
-    "width": "50%",
-    "border-radius": "10px"
-  }
-
-  const statWrapperStyle = {
-    "display": "flex",
-    "flex-direction": "column", 
-    "width": "100%",
-    "height": "50%",
-    "gap": "10px"
-  } 
-
-  const statRowStyle = {
-    "display": "flex",
-    "width": "100%",
-    "gap": "10px",
-    "height": "50%"
-  }
-  
-  const tableStyle = {
-    "width": "100%",
-    "text-align": "center",
-    "border": "1px solid black",
-    "margin-top": "10px",
-  }
+  const columnHelper = createColumnHelper()
+  const columns = [
+    columnHelper.accessor("order_no", {
+      header: "Order No",
+     cell: (props) => <p>{props.getValue()}</p>
+    }),
+    columnHelper.accessor("order_date", {
+      header: "Order date",
+     cell: (props) => <p>{new Date(props.getValue()).toLocaleDateString()}</p>
+    }),
+    columnHelper.accessor("total_amount", {
+      header: "Total amount",
+     cell: (props) => <p>₱{props.getValue()}</p>
+    }),
+    columnHelper.accessor("status_name", {
+      header: "Status",
+     cell: (props) => <p>{props.getValue()}</p>
+    }),
+  ]
 
   return (
     <>
@@ -69,48 +59,43 @@ const AdminDashboard = () => {
           <main className="main-content">
             <h1 className="main-title">Dashboard</h1>
 
-            <div style={statWrapperStyle}>
-                <div style={statRowStyle}>
-                  <div style={statBoxStyle}>
-                    Total Orders: {dashboardStats.total_orders}
+            <div className="stat-wrapper">
+                <div className="stat-row">
+                  <div className="stat-box">
+                    <h3>Total Orders</h3>
+                    <div>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zM9 11h6M9 15h6"/></svg>
+                      <span>{dashboardStats.total_orders}</span>
+                    </div>
                   </div>
-                  <div style={statBoxStyle}>
-                    Pending Orders: {dashboardStats.pending_orders}
+                  <div className="stat-box">
+                    <h3>Pending orders</h3>
+                    <div>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.5 12h11L21 7H6"/><circle className="products-fill" cx="9" cy="20" r="1.5"/><circle className="products-fill" cx="17" cy="20" r="1.5"/></svg>
+                      <span>{dashboardStats.pending_orders}</span>
+                    </div>
                   </div>
                 </div>
-                <div style={statRowStyle}>
-                  <div style={statBoxStyle}>
-                    Ready for pickup: {dashboardStats.ready_for_pickup}
+                <div className="stat-row">
+                  <div className="stat-box">
+                    <h3>Ready for pickup</h3>
+                    <div>
+                      <svg viewBox="0 0 640 640"><path fill="rgb(27, 94, 32)" d="M530.8 134.1C545.1 144.5 548.3 164.5 537.9 178.8L281.9 530.8C276.4 538.4 267.9 543.1 258.5 543.9C249.1 544.7 240 541.2 233.4 534.6L105.4 406.6C92.9 394.1 92.9 373.8 105.4 361.3C117.9 348.8 138.2 348.8 150.7 361.3L252.2 462.8L486.2 141.1C496.6 126.8 516.6 123.6 530.9 134z"/></svg>
+                      <span>{dashboardStats.ready_for_pickup}</span>
+                    </div>
                   </div>
-                  <div style={statBoxStyle}>
-                    Total customers: {dashboardStats.total_customers}
+                  <div className="stat-box">
+                    <h3>Total customers</h3>
+                    <div>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path className="products-fill" d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+                      <span>{dashboardStats.total_customers}</span>
+                    </div>
                   </div>
               </div>
             </div>
-            <h2>Recent Orders</h2>
-            <table style={tableStyle}>
-              <thead>
-                <tr>
-                  <th>Order No</th>
-                  <th>Order date</th>
-                  <th>Total amount</th>
-                  <th>User</th>
-                  <th>Status</th>
-                </tr>              
-              </thead>
 
-              <tbody>
-                {recentOrders.map(order => {
-                  return <tr>
-                    <td>{order.order_no}</td>
-                    <td>{new Date(order.order_date).toLocaleDateString()}</td>
-                    <td>{order.total_amount}</td>
-                    <td>{order.username}</td>
-                    <td>{order.status_name}</td>
-                  </tr>
-                })}
-              </tbody>
-            </table>
+            <h2>Recent Orders</h2>
+            <Table columns={columns} data={recentOrders} />
           </main>
         </div>
       </div>
